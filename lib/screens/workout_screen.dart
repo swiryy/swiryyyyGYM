@@ -232,26 +232,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               const Divider(),
               const SizedBox(height: 14),
-              for (int i = 0; i < nextDay.exercises.length && i < 5; i++)
+              for (int i = 0; i < nextDay.exercises.length && i < 4; i++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: 11),
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: 20,
-                        child: Text(
-                          '${i + 1}',
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
                       Expanded(
                         child: Text(
                           nextDay.exercises[i].name,
@@ -259,69 +247,51 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 14,
+                            fontSize: 14.5,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Text(
                         '${nextDay.exercises[i].targetSets}×${nextDay.exercises[i].repRangeLabel}',
                         style: const TextStyle(
-                          color: AppColors.textSecondary,
+                          color: AppColors.textMuted,
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
                   ),
                 ),
-              if (nextDay.exercises.length > 5)
+              if (nextDay.exercises.length > 4)
                 Padding(
-                  padding: const EdgeInsets.only(left: 20, bottom: 4),
+                  padding: const EdgeInsets.only(bottom: 2),
                   child: Text(
-                    '+ ще ${nextDay.exercises.length - 5} вправи',
+                    '+ ще ${nextDay.exercises.length - 4}',
                     style: const TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 12.5,
                     ),
                   ),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               SizedBox(
                 width: double.infinity,
                 child: LiquidGlassButton(
                   prominent: true,
                   onTap: () => store.startWorkout(nextDay),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.play_arrow_rounded, size: 22),
-                      const SizedBox(width: 6),
-                      Text('Почати ${nextDay.title}'),
-                    ],
-                  ),
+                  child: const Center(child: Text('Почати')),
                 ),
               ),
             ],
           ),
         ),
 
-        // Other days (never duplicate the hero day)
+        // Other days (minimal single-line rows, no footer clutter)
         if (otherDays.isNotEmpty) ...[
-          const SizedBox(height: 26),
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 10),
-            child: Text(
-              'Інший день',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
+          const SizedBox(height: 22),
           for (final day in otherDays)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -331,63 +301,34 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   store.startWorkout(day);
                 },
                 child: LiquidGlassSurface(
-                  borderRadius: 22,
+                  borderRadius: 20,
                   blur: false,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
+                    horizontal: 18,
+                    vertical: 16,
                   ),
                   child: Row(
                     children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(13),
-                          border: Border.all(color: AppColors.rimMid),
-                        ),
-                        child: Center(
-                          child: Text(
-                            day.code,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
+                      Text(
+                        day.title,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              day.title,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${day.exercises.length} вправ · ${day.subtitle}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 12.5,
-                              ),
-                            ),
-                          ],
+                      const SizedBox(width: 10),
+                      Text(
+                        '${day.exercises.length} вправ',
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 13,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const Spacer(),
                       const Icon(
                         Icons.arrow_forward_ios_rounded,
-                        size: 15,
+                        size: 14,
                         color: AppColors.textMuted,
                       ),
                     ],
@@ -396,20 +337,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               ),
             ),
         ],
-
-        // Quiet progression note (no container noise)
-        const SizedBox(height: 16),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text(
-            'Подвійна прогресія: коли у всіх підходах робиш верхню межу повторів, додаток підкаже додати +2.5 кг на наступне тренування.',
-            style: TextStyle(
-              color: AppColors.textMuted.withValues(alpha: 0.9),
-              fontSize: 12,
-              height: 1.45,
-            ),
-          ),
-        ),
       ],
     );
   }

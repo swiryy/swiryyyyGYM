@@ -32,45 +32,41 @@ class _AmbientBackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Deep pitch-obsidian base
     canvas.drawRect(
       Offset.zero & size,
       Paint()..color = AppColors.bg,
     );
 
-    // Subtle cold titanium overhead architectural light pool
+    // Whisper-subtle architectural light for floating glass refraction
     final topRect = Rect.fromCircle(
-      center: Offset(size.width * 0.78, size.height * 0.06),
-      radius: size.width * 0.85,
+      center: Offset(size.width * 0.82, size.height * 0.04),
+      radius: size.width * 0.72,
     );
     canvas.drawRect(
       Offset.zero & size,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            const Color(0xFF1B2430).withValues(alpha: 0.72),
-            const Color(0xFF0E131B).withValues(alpha: 0.25),
+            const Color(0xFF1A202B).withValues(alpha: 0.42),
             Colors.transparent,
           ],
-          stops: const [0.0, 0.48, 1.0],
+          stops: const [0.0, 1.0],
         ).createShader(topRect),
     );
 
-    // Subtle warm volt-slate ground bounce near bottom dock for glass refraction
     final bottomRect = Rect.fromCircle(
-      center: Offset(size.width * 0.22, size.height * 0.92),
-      radius: size.width * 0.75,
+      center: Offset(size.width * 0.2, size.height * 0.94),
+      radius: size.width * 0.65,
     );
     canvas.drawRect(
       Offset.zero & size,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            const Color(0xFF1E2614).withValues(alpha: 0.42),
-            const Color(0xFF0D1117).withValues(alpha: 0.16),
+            const Color(0xFF1A2112).withValues(alpha: 0.24),
             Colors.transparent,
           ],
-          stops: const [0.0, 0.5, 1.0],
+          stops: const [0.0, 1.0],
         ).createShader(bottomRect),
     );
   }
@@ -124,11 +120,11 @@ class LiquidGlassSurface extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Colors.white.withValues(alpha: blur ? 0.085 : 0.055),
+              Colors.white.withValues(alpha: blur ? 0.06 : 0.035),
               fill,
-              Colors.black.withValues(alpha: 0.35),
+              Colors.black.withValues(alpha: 0.42),
             ],
-            stops: const [0.0, 0.38, 1.0],
+            stops: const [0.0, 0.4, 1.0],
           ),
         ),
         child: child,
@@ -154,8 +150,8 @@ class LiquidGlassSurface extends StatelessWidget {
         borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.52),
-            blurRadius: 28,
+            color: Colors.black.withValues(alpha: 0.6),
+            blurRadius: 26,
             offset: const Offset(0, 12),
           ),
         ],
@@ -178,48 +174,46 @@ class _LiquidRimPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final rrect = RRect.fromRectAndRadius(
-      rect.deflate(0.5),
+      rect.deflate(0.45),
       Radius.circular(borderRadius),
     );
 
-    // Directional grazing rim highlight (bright top-left, soft dark bottom-left, subtle catch bottom-right)
     final rimPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.05
+      ..strokeWidth = 0.85
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: accentRim
             ? [
-                AppColors.accent.withValues(alpha: 0.55),
-                Colors.white.withValues(alpha: 0.14),
-                Colors.white.withValues(alpha: 0.04),
-                AppColors.accent.withValues(alpha: 0.24),
+                AppColors.accent.withValues(alpha: 0.42),
+                Colors.white.withValues(alpha: 0.10),
+                Colors.white.withValues(alpha: 0.03),
+                AppColors.accent.withValues(alpha: 0.16),
               ]
             : const [
-                Color(0x45FFFFFF),
+                Color(0x30FFFFFF),
+                Color(0x10FFFFFF),
+                Color(0x05FFFFFF),
                 Color(0x16FFFFFF),
-                Color(0x07FFFFFF),
-                Color(0x22FFFFFF),
               ],
-        stops: const [0.0, 0.32, 0.7, 1.0],
+        stops: const [0.0, 0.34, 0.72, 1.0],
       ).createShader(rect);
 
     canvas.drawRRect(rrect, rimPaint);
 
-    // Subtle upper refractive specular sheen along the inner rounded lip
     final glintRect = Rect.fromLTWH(
-      borderRadius * 0.7,
-      1.0,
-      (size.width - borderRadius * 1.4).clamp(0.0, size.width),
-      1.2,
+      borderRadius * 0.8,
+      0.8,
+      (size.width - borderRadius * 1.6).clamp(0.0, size.width),
+      0.9,
     );
-    if (glintRect.width > 12) {
+    if (glintRect.width > 14) {
       final glintPaint = Paint()
         ..shader = LinearGradient(
           colors: [
             Colors.transparent,
-            Colors.white.withValues(alpha: accentRim ? 0.35 : 0.24),
+            Colors.white.withValues(alpha: accentRim ? 0.24 : 0.16),
             Colors.transparent,
           ],
         ).createShader(glintRect);

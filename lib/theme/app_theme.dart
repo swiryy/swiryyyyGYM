@@ -1,49 +1,45 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Architectural obsidian canvas & glass tiers (zero rainbow AI-slop)
-  static const bg = Color(0xFF050608);
-  static const bgGlowTop = Color(0xFF141B24);
-  static const bgGlowSide = Color(0xFF101614);
+  // Pure OLED black minimalism + whisper-quiet Dark Liquid Glass
+  static const bg = Color(0xFF000000);
 
-  // Smoked Liquid Glass fills
-  static const glassHeavy = Color(0xB811141B);
-  static const glassRegular = Color(0x88141820);
-  static const glassQuiet = Color(0x5512161E);
-  static const glassRaised = Color(0xCC1B202B);
+  static const glassHeavy = Color(0xC20C0E12);
+  static const glassRegular = Color(0x8A0E1016);
+  static const glassQuiet = Color(0x4D0D0F14);
+  static const glassRaised = Color(0xCC161920);
 
-  // Specular hairlines
-  static const rimBright = Color(0x3DFFFFFF);
-  static const rimMid = Color(0x18FFFFFF);
-  static const rimDark = Color(0x0AFFFFFF);
-  static const hairline = Color(0x14FFFFFF);
+  // Ultra-fine hairlines
+  static const rimBright = Color(0x2BFFFFFF);
+  static const rimMid = Color(0x13FFFFFF);
+  static const rimDark = Color(0x07FFFFFF);
+  static const hairline = Color(0x10FFFFFF);
 
-  // Single disciplined athletic accent (refined volt-ice)
+  // Single restrained accent
   static const accent = Color(0xFFE2FF4B);
-  static const accentGlow = Color(0x2AE2FF4B);
-  static const accentRim = Color(0x7AE2FF4B);
+  static const accentGlow = Color(0x20E2FF4B);
+  static const accentRim = Color(0x5CE2FF4B);
 
-  // Neutral monochrome ink
-  static const textPrimary = Color(0xFFF6F7F9);
-  static const textSecondary = Color(0xFF939AA8);
-  static const textMuted = Color(0xFF5D6472);
+  // Pure monochrome typography
+  static const textPrimary = Color(0xFFFAFAFA);
+  static const textSecondary = Color(0xFF8A8F99);
+  static const textMuted = Color(0xFF525761);
 
-  // Semantic only when truly required
-  static const danger = Color(0xFFFF5E5E);
-  static const dangerDim = Color(0x24FF5E5E);
+  static const danger = Color(0xFFFF5C5C);
+  static const dangerDim = Color(0x22FF5C5C);
 }
 
 class AppTheme {
   static ThemeData darkTheme() {
     const colorScheme = ColorScheme.dark(
       primary: AppColors.accent,
-      onPrimary: Color(0xFF07080A),
+      onPrimary: Color(0xFF000000),
       secondary: AppColors.textPrimary,
-      onSecondary: Color(0xFF07080A),
-      surface: Color(0xFF101319),
+      onSecondary: Color(0xFF000000),
+      surface: Color(0xFF0C0E12),
       onSurface: AppColors.textPrimary,
       error: AppColors.danger,
-      onError: Color(0xFF07080A),
+      onError: Color(0xFF000000),
     );
 
     return ThemeData(
@@ -59,16 +55,10 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 24,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.6,
-        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0x99161A22),
+        fillColor: const Color(0x9912151C),
         hintStyle: const TextStyle(color: AppColors.textMuted),
         labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -82,13 +72,13 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.3),
+          borderSide: const BorderSide(color: AppColors.accent, width: 1.2),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.accent,
-          foregroundColor: const Color(0xFF07080A),
+          foregroundColor: const Color(0xFF000000),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 15,
@@ -111,7 +101,7 @@ class AppTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: const Color(0xEE181C24),
+        backgroundColor: const Color(0xEE14171E),
         contentTextStyle: const TextStyle(
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w600,
@@ -125,22 +115,22 @@ class AppTheme {
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.hairline,
-        thickness: 1,
+        thickness: 0.8,
         space: 1,
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: const Color(0xF012151C),
+        backgroundColor: const Color(0xF50E1015),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(24),
           side: const BorderSide(color: AppColors.rimMid),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: Color(0xF210131A),
+        backgroundColor: Color(0xF50C0E13),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
     );

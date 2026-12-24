@@ -694,6 +694,8 @@ class GymStore extends ChangeNotifier {
     String dateIso, {
     int addCalories = 0,
     int addProtein = 0,
+    int addFat = 0,
+    int addCarbs = 0,
     int addWaterMl = 0,
   }) {
     final cur = nutritionForDate(dateIso);
@@ -702,7 +704,41 @@ class GymStore extends ChangeNotifier {
       cur.copyWith(
         calories: (cur.calories + addCalories).clamp(0, 15000),
         proteinGrams: (cur.proteinGrams + addProtein).clamp(0, 500),
+        fatGrams: (cur.fatGrams + addFat).clamp(0, 400),
+        carbsGrams: (cur.carbsGrams + addCarbs).clamp(0, 1500),
         waterMl: (cur.waterMl + addWaterMl).clamp(0, 10000),
+      ),
+    );
+  }
+
+  void addMealEntry(String dateIso, MealEntry meal) {
+    final cur = nutritionForDate(dateIso);
+    updateNutrition(
+      dateIso,
+      cur.copyWith(
+        calories: (cur.calories + meal.calories).clamp(0, 15000),
+        proteinGrams: (cur.proteinGrams + meal.protein).clamp(0, 500),
+        fatGrams: (cur.fatGrams + meal.fat).clamp(0, 400),
+        carbsGrams: (cur.carbsGrams + meal.carbs).clamp(0, 1500),
+        meals: [meal, ...cur.meals],
+      ),
+    );
+  }
+
+  void deleteMealEntry(String dateIso, String mealId) {
+    final cur = nutritionForDate(dateIso);
+    final idx = cur.meals.indexWhere((m) => m.id == mealId);
+    if (idx == -1) return;
+    final meal = cur.meals[idx];
+    final nextMeals = List<MealEntry>.from(cur.meals)..removeAt(idx);
+    updateNutrition(
+      dateIso,
+      cur.copyWith(
+        calories: (cur.calories - meal.calories).clamp(0, 15000),
+        proteinGrams: (cur.proteinGrams - meal.protein).clamp(0, 500),
+        fatGrams: (cur.fatGrams - meal.fat).clamp(0, 400),
+        carbsGrams: (cur.carbsGrams - meal.carbs).clamp(0, 1500),
+        meals: nextMeals,
       ),
     );
   }
@@ -728,7 +764,7 @@ class GymStore extends ChangeNotifier {
       'app': 'swiryyyyGYM',
       'type': 'backup',
       'exportedAt': DateTime.now().toIso8601String(),
-      'settings': _settings.toJson(),
+      'settings': _settings.toJson(includeSecrets: false),
       'programDays': _programDays.map((e) => e.toJson()).toList(),
       'sessions': _sessions.map((e) => e.toJson()).toList(),
       'weightEntries': _weightEntries.map((e) => e.toJson()).toList(),
@@ -773,9 +809,13 @@ class GymStore extends ChangeNotifier {
         _saveNutrition();
       }
       if (decoded['settings'] is Map) {
-        _settings = UserSettings.fromJson(
+        final existingKey = _settings.geminiApiKey;
+        final imported = UserSettings.fromJson(
           Map<String, dynamic>.from(decoded['settings'] as Map),
         );
+        _settings = imported.geminiApiKey.isEmpty
+            ? imported.copyWith(geminiApiKey: existingKey)
+            : imported;
         _saveSettings();
       }
       notifyListeners();

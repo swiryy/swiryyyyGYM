@@ -1,17 +1,14 @@
 # swiryyyyGYM
 
-Offline-first Android gym tracker built with Flutter in an **iOS 26 Dark Liquid Glass** aesthetic.
+Ultra-minimalist offline-first Android gym tracker with **iOS 26 Dark Liquid Glass** UI and **AI Food Photo KBJU Scanner** (Gemini 2.5 Flash).
 
-## Download APK (v2.0.0)
+## Download APK (v2.1.0)
 - **Android 64-bit (recommended — all modern phones, 18 MB):**
-  [Download swiryyyyGYM-v2.0-arm64.apk](https://github.com/swiryy/swiryyyyGYM/raw/main/releases/swiryyyyGYM-v2.0-arm64.apk)
-- **Android 32-bit (older phones, 15 MB):**
-  [Download swiryyyyGYM-v2.0-armeabi-v7a.apk](https://github.com/swiryy/swiryyyyGYM/raw/main/releases/swiryyyyGYM-v2.0-armeabi-v7a.apk)
+  [Download swiryyyyGYM-v2.1-arm64.apk](https://github.com/swiryy/swiryyyyGYM/raw/main/releases/swiryyyyGYM-v2.1-arm64.apk)
+- **Android 32-bit (older phones, 16 MB):**
+  [Download swiryyyyGYM-v2.1-armeabi-v7a.apk](https://github.com/swiryy/swiryyyyGYM/raw/main/releases/swiryyyyGYM-v2.1-armeabi-v7a.apk)
 
-## Features
-- **iOS 26 Dark Liquid Glass UI** — floating frosted pill tab bar, floating rest timer capsule, directional specular bevel rims, disciplined monochrome + volt accent
-- **Full Body A / B Program** preloaded with technique cues, posture warm-up checklist (Band Pull-Aparts), and post-workout chest stretch reminder
-- **Fast Live Logging** with `-2.5 / +2.5 kg` and rep steppers, bodyweight exercise support (`0` = bodyweight or `+kg`), automatic double-progression prompts (`+2.5 kg`), and auto-saved active workout drafts
-- **Program Editor** to add, edit, delete, reorder exercises after trainer sessions, plus JSON export/import to share programs with a training partner
-- **Progress & PRs** tracking morning body weight (7-day average & trend curve), per-exercise weight/rep charts, and full workout history
-- **Nutrition & Daily Habits** with precision macro rings (Calories / Protein / Water), one-tap meals, Creatine & Vitamin D3 toggles, steps & sleep log, and full JSON backup/restore
+## What's New in v2.1.0
+- **Ultra-minimalist OLED Dark Liquid Glass:** pure `#000000` background, whisper-quiet hairline glass rims, concise exercise names without truncation, all 7 exercises visible cleanly on one screen
+- **AI Food Photo Scanner (КБЖВ по фото):** snap a photo or pick from gallery → Gemini 2.5 Flash automatically detects dishes, estimates portion weights, and fills editable Calories, Protein, Fat, and Carbs (uses a free personal key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey), stored only locally on device)
+- **Full КБЖВ & Daily Meal Log:** tracks Calories, Protein, Fat, Carbs, Water, Creatine, Vitamin D3, Steps, and Sleep

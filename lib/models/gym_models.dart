@@ -188,9 +188,7 @@ class ExerciseSessionLog {
     required this.sets,
   });
 
-  ExerciseSessionLog copyWith({
-    List<SetLog>? sets,
-  }) {
+  ExerciseSessionLog copyWith({List<SetLog>? sets}) {
     return ExerciseSessionLog(
       exerciseId: exerciseId,
       exerciseName: exerciseName,
@@ -391,7 +389,7 @@ class ActiveWorkoutDraft {
 }
 
 class BodyWeightEntry {
-  final String dateIso; // yyyy-MM-dd
+  final String dateIso;
   final double weightKg;
 
   const BodyWeightEntry({
@@ -412,45 +410,103 @@ class BodyWeightEntry {
   }
 }
 
+class MealEntry {
+  final String id;
+  final String title;
+  final int calories;
+  final int protein;
+  final int fat;
+  final int carbs;
+  final String timeLabel;
+  final String details;
+
+  const MealEntry({
+    required this.id,
+    required this.title,
+    required this.calories,
+    required this.protein,
+    required this.fat,
+    required this.carbs,
+    required this.timeLabel,
+    this.details = '',
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'calories': calories,
+        'protein': protein,
+        'fat': fat,
+        'carbs': carbs,
+        'timeLabel': timeLabel,
+        'details': details,
+      };
+
+  factory MealEntry.fromJson(Map<String, dynamic> json) {
+    return MealEntry(
+      id: (json['id'] as String?) ?? 'meal',
+      title: (json['title'] as String?) ?? 'Прийом їжі',
+      calories: (json['calories'] as num?)?.toInt() ?? 0,
+      protein: (json['protein'] as num?)?.toInt() ?? 0,
+      fat: (json['fat'] as num?)?.toInt() ?? 0,
+      carbs: (json['carbs'] as num?)?.toInt() ?? 0,
+      timeLabel: (json['timeLabel'] as String?) ?? '',
+      details: (json['details'] as String?) ?? '',
+    );
+  }
+}
+
 class DailyNutritionLog {
   final String dateIso;
   final int calories;
   final int proteinGrams;
+  final int fatGrams;
+  final int carbsGrams;
   final int waterMl;
   final bool creatineTaken;
   final bool vitDTaken;
   final int steps;
   final double sleepHours;
+  final List<MealEntry> meals;
 
   const DailyNutritionLog({
     required this.dateIso,
     this.calories = 0,
     this.proteinGrams = 0,
+    this.fatGrams = 0,
+    this.carbsGrams = 0,
     this.waterMl = 0,
     this.creatineTaken = false,
     this.vitDTaken = false,
     this.steps = 0,
     this.sleepHours = 8.5,
+    this.meals = const [],
   });
 
   DailyNutritionLog copyWith({
     int? calories,
     int? proteinGrams,
+    int? fatGrams,
+    int? carbsGrams,
     int? waterMl,
     bool? creatineTaken,
     bool? vitDTaken,
     int? steps,
     double? sleepHours,
+    List<MealEntry>? meals,
   }) {
     return DailyNutritionLog(
       dateIso: dateIso,
       calories: calories ?? this.calories,
       proteinGrams: proteinGrams ?? this.proteinGrams,
+      fatGrams: fatGrams ?? this.fatGrams,
+      carbsGrams: carbsGrams ?? this.carbsGrams,
       waterMl: waterMl ?? this.waterMl,
       creatineTaken: creatineTaken ?? this.creatineTaken,
       vitDTaken: vitDTaken ?? this.vitDTaken,
       steps: steps ?? this.steps,
       sleepHours: sleepHours ?? this.sleepHours,
+      meals: meals ?? this.meals,
     );
   }
 
@@ -458,11 +514,14 @@ class DailyNutritionLog {
         'dateIso': dateIso,
         'calories': calories,
         'proteinGrams': proteinGrams,
+        'fatGrams': fatGrams,
+        'carbsGrams': carbsGrams,
         'waterMl': waterMl,
         'creatineTaken': creatineTaken,
         'vitDTaken': vitDTaken,
         'steps': steps,
         'sleepHours': sleepHours,
+        'meals': meals.map((m) => m.toJson()).toList(),
       };
 
   factory DailyNutritionLog.fromJson(Map<String, dynamic> json) {
@@ -470,11 +529,16 @@ class DailyNutritionLog {
       dateIso: json['dateIso'] as String,
       calories: (json['calories'] as num?)?.toInt() ?? 0,
       proteinGrams: (json['proteinGrams'] as num?)?.toInt() ?? 0,
+      fatGrams: (json['fatGrams'] as num?)?.toInt() ?? 0,
+      carbsGrams: (json['carbsGrams'] as num?)?.toInt() ?? 0,
       waterMl: (json['waterMl'] as num?)?.toInt() ?? 0,
       creatineTaken: (json['creatineTaken'] as bool?) ?? false,
       vitDTaken: (json['vitDTaken'] as bool?) ?? false,
       steps: (json['steps'] as num?)?.toInt() ?? 0,
       sleepHours: (json['sleepHours'] as num?)?.toDouble() ?? 8.5,
+      meals: ((json['meals'] as List?) ?? [])
+          .map((m) => MealEntry.fromJson(Map<String, dynamic>.from(m)))
+          .toList(),
     );
   }
 }
@@ -484,20 +548,26 @@ class UserSettings {
   final int heightCm;
   final int targetCalories;
   final int targetProtein;
+  final int targetFat;
+  final int targetCarbs;
   final int targetWaterMl;
   final int targetSteps;
   final int weeklyWorkoutsGoal;
   final bool autoStartRestTimer;
+  final String geminiApiKey;
 
   const UserSettings({
     this.athleteName = 'swiryyyy',
     this.heightCm = 178,
     this.targetCalories = 2950,
     this.targetProtein = 130,
+    this.targetFat = 75,
+    this.targetCarbs = 380,
     this.targetWaterMl = 2500,
     this.targetSteps = 12000,
     this.weeklyWorkoutsGoal = 3,
     this.autoStartRestTimer = true,
+    this.geminiApiKey = '',
   });
 
   UserSettings copyWith({
@@ -505,32 +575,41 @@ class UserSettings {
     int? heightCm,
     int? targetCalories,
     int? targetProtein,
+    int? targetFat,
+    int? targetCarbs,
     int? targetWaterMl,
     int? targetSteps,
     int? weeklyWorkoutsGoal,
     bool? autoStartRestTimer,
+    String? geminiApiKey,
   }) {
     return UserSettings(
       athleteName: athleteName ?? this.athleteName,
       heightCm: heightCm ?? this.heightCm,
       targetCalories: targetCalories ?? this.targetCalories,
       targetProtein: targetProtein ?? this.targetProtein,
+      targetFat: targetFat ?? this.targetFat,
+      targetCarbs: targetCarbs ?? this.targetCarbs,
       targetWaterMl: targetWaterMl ?? this.targetWaterMl,
       targetSteps: targetSteps ?? this.targetSteps,
       weeklyWorkoutsGoal: weeklyWorkoutsGoal ?? this.weeklyWorkoutsGoal,
       autoStartRestTimer: autoStartRestTimer ?? this.autoStartRestTimer,
+      geminiApiKey: geminiApiKey ?? this.geminiApiKey,
     );
   }
 
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toJson({bool includeSecrets = true}) => {
         'athleteName': athleteName,
         'heightCm': heightCm,
         'targetCalories': targetCalories,
         'targetProtein': targetProtein,
+        'targetFat': targetFat,
+        'targetCarbs': targetCarbs,
         'targetWaterMl': targetWaterMl,
         'targetSteps': targetSteps,
         'weeklyWorkoutsGoal': weeklyWorkoutsGoal,
         'autoStartRestTimer': autoStartRestTimer,
+        if (includeSecrets) 'geminiApiKey': geminiApiKey,
       };
 
   factory UserSettings.fromJson(Map<String, dynamic> json) {
@@ -539,19 +618,22 @@ class UserSettings {
       heightCm: (json['heightCm'] as num?)?.toInt() ?? 178,
       targetCalories: (json['targetCalories'] as num?)?.toInt() ?? 2950,
       targetProtein: (json['targetProtein'] as num?)?.toInt() ?? 130,
+      targetFat: (json['targetFat'] as num?)?.toInt() ?? 75,
+      targetCarbs: (json['targetCarbs'] as num?)?.toInt() ?? 380,
       targetWaterMl: (json['targetWaterMl'] as num?)?.toInt() ?? 2500,
       targetSteps: (json['targetSteps'] as num?)?.toInt() ?? 12000,
       weeklyWorkoutsGoal: (json['weeklyWorkoutsGoal'] as num?)?.toInt() ?? 3,
       autoStartRestTimer: (json['autoStartRestTimer'] as bool?) ?? true,
+      geminiApiKey: (json['geminiApiKey'] as String?) ?? '',
     );
   }
 }
 
 class DefaultProgram {
   static const warmupItems = [
-    '5 хв легкого кардіо (доріжка / орбітрек)',
-    'Суглобова розминка: плечі, лопатки, таз, коліна',
-    'Band Pull-Aparts (резинка) 2×15 — проти сутулості',
+    '5 хв кардіо',
+    'Суглобова розминка',
+    'Band Pull-Aparts 2×15',
   ];
 
   static const muscleGroups = [
@@ -571,79 +653,79 @@ class DefaultProgram {
         id: 'day_a',
         code: 'A',
         title: 'Full Body A',
-        subtitle: 'Присід • Верх грудей • Підтягування • Плечі',
+        subtitle: 'Присід · Верх грудей · Підтягування',
         exercises: [
           ExerciseTemplate(
             id: 'ex_squat',
-            name: 'Присідання зі штангою (або Гакк / Жим ногами)',
+            name: 'Присідання',
             muscleGroup: 'Ноги',
             targetSets: 3,
             minReps: 8,
             maxReps: 10,
             restSeconds: 150,
-            tip: 'Коліна за напрямком носків, спина рівна. Перші 2 тижні тримай 2–3 повтори в запасі.',
+            tip: 'Штанга, Гакк або жим ногами. Коліна за носками, спина рівна, 2–3 повтори в запасі на старті.',
           ),
           ExerciseTemplate(
             id: 'ex_incline_db',
-            name: 'Жим гантелей на похилій лаві (30°)',
+            name: 'Жим на похилій лаві',
             muscleGroup: 'Груди',
             targetSets: 3,
             minReps: 8,
             maxReps: 12,
             restSeconds: 120,
-            tip: 'Лопатки зведені, лікті під кутом ~45° до корпуса. Контрольований спуск до грудей.',
+            tip: 'Гантелі, кут 30°. Лопатки зведені, лікті під 45°, плавний спуск.',
           ),
           ExerciseTemplate(
             id: 'ex_pullups',
-            name: 'Підтягування (середній / широкий хват)',
+            name: 'Підтягування',
             muscleGroup: 'Спина',
             targetSets: 3,
             minReps: 8,
             maxReps: 10,
             restSeconds: 150,
             isBodyweight: true,
-            tip: 'Тягни груди до перекладини, не гойдайся. У вазі пиши 0 (своя вага) або +кг на поясі.',
+            tip: 'Середній або широкий хват. У вазі 0 = своя вага або +кг на поясі.',
           ),
           ExerciseTemplate(
             id: 'ex_cable_row',
-            name: 'Тяга нижнього блоку до пояса',
+            name: 'Тяга до пояса',
             muscleGroup: 'Спина',
             targetSets: 3,
             minReps: 10,
             maxReps: 12,
             restSeconds: 120,
-            tip: 'Пауза 1 сек при зведенні лопаток — топ вправа для товщини спини і рівної постави.',
+            tip: 'Нижній блок. Пауза 1 с при зведенні лопаток — добре працює на поставу.',
           ),
           ExerciseTemplate(
             id: 'ex_lat_raise',
-            name: 'Махи гантелями в сторони',
+            name: 'Махи в сторони',
             muscleGroup: 'Плечі',
             targetSets: 3,
             minReps: 12,
             maxReps: 15,
             restSeconds: 75,
-            tip: 'Трохи нахили корпус вперед, піднімай через лікті без ривків корпусом.',
+            tip: 'Гантелі, легкий нахил вперед, підйом через лікті без ривків.',
           ),
           ExerciseTemplate(
             id: 'ex_biceps',
-            name: 'Підйом гантелей / EZ-грифа на біцепс',
+            name: 'Біцепс',
             muscleGroup: 'Руки',
             targetSets: 3,
             minReps: 10,
             maxReps: 12,
             restSeconds: 75,
-            tip: 'Лікті зафіксовані біля тулуба, повільна негативна фаза.',
+            tip: 'Гантелі або EZ-гриф. Лікті зафіксовані, повільний спуск.',
           ),
           ExerciseTemplate(
             id: 'ex_abs',
-            name: 'Прес (підйом ніг у висі / скручування на блоці)',
+            name: 'Прес',
             muscleGroup: 'Прес',
             targetSets: 3,
             minReps: 12,
             maxReps: 15,
             restSeconds: 60,
             isBodyweight: true,
-            tip: 'Підкручуй таз на видиху, працюй пресом, а не махом ніг.',
+            tip: 'Підйом ніг у висі або скручування на блоці. Підкручуй таз на видиху.',
           ),
         ],
       ),
@@ -651,78 +733,78 @@ class DefaultProgram {
         id: 'day_b',
         code: 'B',
         title: 'Full Body B',
-        subtitle: 'Румунська тяга • Жим • Бруси • Face Pull',
+        subtitle: 'Румунська тяга · Жим · Бруси',
         exercises: [
           ExerciseTemplate(
             id: 'ex_rdl',
-            name: 'Румунська тяга (гантелі / штанга)',
+            name: 'Румунська тяга',
             muscleGroup: 'Ноги',
             targetSets: 3,
             minReps: 8,
             maxReps: 10,
             restSeconds: 150,
-            tip: 'Відводь таз назад, коліна злегка зігнуті, вага ковзає вздовж ніг. Відчувай розтяг задньої поверхні стегна.',
+            tip: 'Гантелі або штанга. Таз назад, коліна м’які, вага ковзає вздовж ніг.',
           ),
           ExerciseTemplate(
             id: 'ex_bench',
-            name: 'Жим штанги лежачи (або в тренажері)',
+            name: 'Жим лежачи',
             muscleGroup: 'Груди',
             targetSets: 3,
             minReps: 8,
             maxReps: 10,
             restSeconds: 150,
-            tip: 'Стопи в підлогу, лопатки зведені, спуск до нижньої частини грудей. З другом страхуйте один одного.',
+            tip: 'Штанга або тренажер. Стопи в підлогу, лопатки зведені, спуск до низу грудей.',
           ),
           ExerciseTemplate(
             id: 'ex_dips',
-            name: 'Віджимання на брусах',
+            name: 'Бруси',
             muscleGroup: 'Груди',
             targetSets: 3,
             minReps: 8,
             maxReps: 12,
             restSeconds: 120,
             isBodyweight: true,
-            tip: 'Легкий нахил вперед для акценту на груди. У вазі пиши 0 (своя вага) або +кг на поясі.',
+            tip: 'Легкий нахил вперед. У вазі 0 = своя вага або +кг на поясі.',
           ),
           ExerciseTemplate(
             id: 'ex_lat_pulldown',
-            name: 'Тяга верхнього блоку (або тяга гантелі в нахилі)',
+            name: 'Тяга верхнього блоку',
             muscleGroup: 'Спина',
             targetSets: 3,
             minReps: 10,
             maxReps: 12,
             restSeconds: 120,
-            tip: 'Тягни лікті вниз до ребер, не завалюй спину занадто назад.',
+            tip: 'Або тяга гантелі в нахилі. Тягни лікті вниз до ребер.',
           ),
           ExerciseTemplate(
             id: 'ex_face_pull',
-            name: 'Face Pull (тяга каната до обличчя)',
+            name: 'Face Pull',
             muscleGroup: 'Плечі',
             targetSets: 3,
             minReps: 12,
             maxReps: 15,
             restSeconds: 75,
-            tip: 'Обов’язково проти сутулості! Тягни канат до чола, розводячи кисті в сторони, пауза 1 сек.',
+            tip: 'Канат до чола, розводячи кисті в сторони. Пауза 1 с — вирівнює плечі.',
           ),
           ExerciseTemplate(
             id: 'ex_triceps',
-            name: 'Розгинання на трицепс у блоці (канат)',
+            name: 'Трицепс у блоці',
             muscleGroup: 'Руки',
             targetSets: 3,
             minReps: 10,
             maxReps: 15,
             restSeconds: 75,
-            tip: 'Лікті притиснуті до корпуса, внизу розводь кінці каната в сторони.',
+            tip: 'Канат, лікті притиснуті до корпуса.',
           ),
           ExerciseTemplate(
             id: 'ex_calves',
-            name: 'Підйоми на носки (ікри)',
+            name: 'Ікри',
             muscleGroup: 'Ікри',
             targetSets: 3,
             minReps: 12,
             maxReps: 15,
             restSeconds: 60,
-            tip: 'Повна амплітуда: пауза внизу на розтязі й нагорі на піку.',
+            tip: 'Повна амплітуда з паузою внизу і нагорі.',
           ),
         ],
       ),
@@ -757,4 +839,9 @@ String formatDuration(int totalSeconds) {
     return '$hrs:${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
   }
   return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+}
+
+String formatTimeNow() {
+  final now = DateTime.now();
+  return '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 }

@@ -174,26 +174,13 @@ class _ProgramScreenState extends State<ProgramScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    '${ex.muscleGroup}  ·  ${ex.targetSets}×${ex.repRangeLabel}  ·  ${formatDuration(ex.restSeconds)}${ex.isBodyweight ? '  ·  Своя вага' : ''}',
+                                    '${ex.muscleGroup} · ${ex.targetSets}×${ex.repRangeLabel} · ${formatDuration(ex.restSeconds)}',
                                     style: const TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 12,
+                                      color: AppColors.textMuted,
+                                      fontSize: 12.5,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
-                                  if (ex.tip.isNotEmpty) ...[
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      ex.tip,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: AppColors.textMuted,
-                                        fontSize: 12,
-                                        height: 1.35,
-                                      ),
-                                    ),
-                                  ],
                                 ],
                               ),
                             ),
