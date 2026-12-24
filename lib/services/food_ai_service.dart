@@ -66,24 +66,34 @@ class FoodAiException implements Exception {
   String toString() => message;
 }
 
-/// Real multimodal food photo KBJU analyzer powered by Gemini 2.5 Flash.
+/// Real multimodal food photo KBJU analyzer powered by Gemini Vision API
+/// with automatic model fallback and dynamic model discovery (never breaks on 404).
 class FoodAiService {
-  static const _endpoint =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+  static const _baseUrl =
+      'https://generativelanguage.googleapis.com/v1beta/models';
+
+  static const _preferredModels = [
+    'gemini-3.8-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-flash-latest',
+  ];
+
+  static String? _cachedWorkingModel;
 
   static Future<FoodAnalysisResult> analyzeFoodPhoto({
     required Uint8List imageBytes,
     required String apiKey,
     String mimeType = 'image/jpeg',
   }) async {
-    final trimmedKey = apiKey.trim();
-    if (trimmedKey.isEmpty) {
+    final cleanKey = apiKey.replaceAll(RegExp(r'\s+'), '');
+    if (cleanKey.isEmpty) {
       throw const FoodAiException(
         'Додай безкоштовний Gemini API ключ у налаштуваннях.',
       );
     }
 
-    final uri = Uri.parse('$_endpoint?key=$trimmedKey');
     final b64 = base64Encode(imageBytes);
 
     const prompt = '''
@@ -119,17 +129,70 @@ class FoodAiService {
         },
       ],
       'generationConfig': {
-        'temperature': 0.2,
         'responseMimeType': 'application/json',
       },
     });
 
-    http.Response resp;
+    final candidates = <String>[
+      if (_cachedWorkingModel != null) _cachedWorkingModel!,
+      ..._preferredModels.where((m) => m != _cachedWorkingModel),
+    ];
+
+    http.Response? lastResp;
+    for (final model in candidates) {
+      final resp = await _callGenerateContent(model, cleanKey, body);
+      lastResp = resp;
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+        _cachedWorkingModel = model;
+        return _parseResult(resp.body);
+      }
+      if (resp.statusCode == 401 || resp.statusCode == 403) {
+        throw FoodAiException(_friendlyApiError(resp));
+      }
+      if (resp.statusCode == 404) {
+        continue; // Model unavailable for this key -> try next
+      }
+      if (resp.statusCode == 429) {
+        continue; // Quota hit on this model -> try next lite/flash model
+      }
+      throw FoodAiException(_friendlyApiError(resp));
+    }
+
+    // Dynamic discovery fallback: ask Gemini API what models this key can call
+    final discovered = await _discoverAvailableFlashModels(cleanKey);
+    for (final model in discovered) {
+      if (candidates.contains(model)) continue;
+      final resp = await _callGenerateContent(model, cleanKey, body);
+      lastResp = resp;
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+        _cachedWorkingModel = model;
+        return _parseResult(resp.body);
+      }
+      if (resp.statusCode == 401 || resp.statusCode == 403) {
+        throw FoodAiException(_friendlyApiError(resp));
+      }
+    }
+
+    if (lastResp != null) {
+      throw FoodAiException(_friendlyApiError(lastResp));
+    }
+    throw const FoodAiException('Не вдалося знайти доступну модель Gemini.');
+  }
+
+  static Future<http.Response> _callGenerateContent(
+    String model,
+    String apiKey,
+    String body,
+  ) async {
+    final uri = Uri.parse('$_baseUrl/$model:generateContent');
     try {
-      resp = await http
+      return await http
           .post(
             uri,
-            headers: const {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
             body: body,
           )
           .timeout(const Duration(seconds: 35));
@@ -138,23 +201,80 @@ class FoodAiService {
         'Немає з’єднання з інтернетом або сервер не відповідає.',
       );
     }
+  }
 
-    if (resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 403) {
-      throw const FoodAiException(
-        'Невірний Gemini API ключ. Перевір ключ у налаштуваннях.',
-      );
+  static Future<List<String>> _discoverAvailableFlashModels(
+    String apiKey,
+  ) async {
+    try {
+      final uri = Uri.parse(_baseUrl);
+      final resp = await http.get(
+        uri,
+        headers: {'x-goog-api-key': apiKey},
+      ).timeout(const Duration(seconds: 15));
+      if (resp.statusCode < 200 || resp.statusCode >= 300) return const [];
+
+      final root = Map<String, dynamic>.from(jsonDecode(resp.body) as Map);
+      final models = (root['models'] as List?) ?? [];
+      final flash = <String>[];
+      final others = <String>[];
+
+      for (final raw in models) {
+        final m = Map<String, dynamic>.from(raw as Map);
+        final methods = ((m['supportedGenerationMethods'] as List?) ?? [])
+            .map((e) => e.toString())
+            .toList();
+        if (!methods.contains('generateContent')) continue;
+
+        final fullName = (m['name'] as String?) ?? '';
+        final id = fullName.startsWith('models/')
+            ? fullName.substring('models/'.length)
+            : fullName;
+        final lower = id.toLowerCase();
+        if (!lower.startsWith('gemini-')) continue;
+        if (lower.contains('tts') ||
+            lower.contains('live') ||
+            lower.contains('embedding') ||
+            lower.contains('image') ||
+            lower.contains('omni') ||
+            lower.contains('transcribe')) {
+          continue;
+        }
+        if (lower.contains('flash')) {
+          flash.add(id);
+        } else {
+          others.add(id);
+        }
+      }
+      return [...flash.reversed, ...others.reversed];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static String _friendlyApiError(http.Response resp) {
+    String? detail;
+    try {
+      final decoded = Map<String, dynamic>.from(jsonDecode(resp.body) as Map);
+      detail = (decoded['error'] as Map?)?['message']?.toString();
+    } catch (_) {}
+
+    if (resp.statusCode == 401 || resp.statusCode == 403) {
+      return 'Невірний або заблокований API ключ (${resp.statusCode}).';
     }
     if (resp.statusCode == 429) {
-      throw const FoodAiException(
-        'Перевищено ліміт запитів Gemini. Спробуй через хвилину.',
-      );
+      return 'Ліміт запитів Gemini вичерпано — спробуй через хвилину.';
     }
-    if (resp.statusCode < 200 || resp.statusCode >= 300) {
-      throw FoodAiException('Помилка сервера (${resp.statusCode}).');
+    if (detail != null && detail.isNotEmpty) {
+      final short = detail.length > 90 ? '${detail.substring(0, 90)}…' : detail;
+      return 'Помилка ${resp.statusCode}: $short';
     }
+    return 'Помилка сервера (${resp.statusCode}).';
+  }
 
+  static FoodAnalysisResult _parseResult(String responseBody) {
     try {
-      final root = Map<String, dynamic>.from(jsonDecode(resp.body) as Map);
+      final root = Map<String, dynamic>.from(jsonDecode(responseBody) as Map);
       final candidates = root['candidates'] as List?;
       if (candidates == null || candidates.isEmpty) {
         throw const FoodAiException('Не вдалося розпізнати фото.');
